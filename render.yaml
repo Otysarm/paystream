@@ -1,0 +1,37 @@
+# Render Blueprint: New + > Blueprint > pick your GitHub repo. Free plans throughout.
+# (Redis block is optional - delete it and the REDIS_URL line to use in-memory cache instead.)
+databases:
+  - name: paystream-db
+    plan: free
+    databaseName: paystream
+    user: paystream
+
+services:
+  - type: web
+    name: paystream-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health/
+    envVars:
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: paystream-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: paystream-redis
+          property: connectionString
+      - key: STRIPE_SECRET_KEY      # leave empty for mock mode
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+
+  - type: keyvalue
+    name: paystream-redis
+    plan: free
+    ipAllowList: []
